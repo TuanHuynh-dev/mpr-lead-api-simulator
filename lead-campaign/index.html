@@ -371,9 +371,29 @@
                             <option value="RoC0001">Việt Nam</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="companyGroup" style="display:none;">
                         <label>Công ty</label>
-                        <input type="text" id="company" placeholder="Để trống nếu là cá nhân">
+                        <input type="text" id="company" placeholder="Công ty TNHH ...">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Loại khách hàng</label>
+                        <select id="customerType">
+                            <option value="">-- Chọn --</option>
+                            <option value="Personal">Cá nhân (Personal)</option>
+                            <option value="Business">Doanh nghiệp (Business)</option>
+                            <option value="None Specified">Không xác định (None Specified)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="vneIdGroup">
+                        <label>Số CCCD / VNeID</label>
+                        <input type="text" id="vneId" placeholder="Số CCCD/VNeID">
+                    </div>
+                    <div class="form-group" id="orgNumberGroup" style="display:none;">
+                        <label>Mã số thuế / Organization Number</label>
+                        <input type="text" id="organizationNumber" placeholder="Mã số thuế">
                     </div>
                 </div>
 
@@ -434,6 +454,20 @@
             document.getElementById('message').innerHTML = "";
         });
 
+        function toggleCustomerType() {
+            const isBiz = document.getElementById('customerType').value === 'Business';
+            document.getElementById('companyGroup').style.display = isBiz ? '' : 'none';
+            document.getElementById('orgNumberGroup').style.display = isBiz ? '' : 'none';
+            document.getElementById('vneIdGroup').style.display = isBiz ? 'none' : '';
+            if (isBiz) document.getElementById('vneId').value = '';
+            else {
+                document.getElementById('company').value = '';
+                document.getElementById('organizationNumber').value = '';
+            }
+        }
+        document.getElementById('customerType').addEventListener('change', toggleCustomerType);
+        document.getElementById('leadForm').addEventListener('reset', () => setTimeout(toggleCustomerType, 0));
+
         let isSubmitting = false; // Chống double-click / Enter gửi trùng
         document.getElementById('leadForm').addEventListener('submit', function (event) {
             event.preventDefault();
@@ -451,6 +485,9 @@
                 email: document.getElementById('email').value,
                 zaloNumber: document.getElementById('zaloNumber').value,
                 company: document.getElementById('company').value,
+                customerType: document.getElementById('customerType').value.trim() || null,
+                vneId: document.getElementById('vneId').value.trim() || null,
+                organizationNumber: document.getElementById('organizationNumber').value.trim() || null,
                 country: document.getElementById('country').value,
                 requestDate: new Date().toISOString(),
                 province: document.getElementById('province').value,
